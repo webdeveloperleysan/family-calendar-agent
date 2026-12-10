@@ -1,0 +1,19 @@
+services:
+  # Chat agent: runs all the time and answers in Telegram
+  family-agent:
+    build: .
+    image: family-agent:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      GOOGLE_SERVICE_ACCOUNT_FILE: /app/service_account.json
+    volumes:
+      - ./service_account.json:/app/service_account.json:ro
+
+  # Morning summary: started once a day by cron
+  # (docker compose run --rm summary)
+  summary:
+    image: family-agent:latest
+    env_file: .env
+    command: ["python", "bot.py"]
+    profiles: ["manual"]   # not started by "docker compose up"
